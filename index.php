@@ -305,11 +305,7 @@ $senaraiMakmal = [
                     <div class="d-grid gap-2 mt-4">
 
                         <button type="submit" class="btn btn-primary btn-lg">
-                            Hantar Permohonan
-                        </button>
-
-                        <button type="reset" class="btn btn-secondary">
-                            Reset Borang
+                            Submit
                         </button>
 
                     </div>
@@ -392,16 +388,8 @@ $senaraiMakmal = [
 
                 </div>
 
-                <a href="index.php" class="btn btn-primary">
-                    Kembali ke Borang
-                </a>
-
             <?php } ?>
 
-        </div>
-
-        <div class="card-footer text-center text-secondary">
-            Sistem Permohonan Penggunaan Makmal
         </div>
 
     </div>
