@@ -104,7 +104,7 @@ if (!empty($errors)) {
 
     $conn->close();
 
-    header("Location: index.php");
+    header("Location: index.php?view=session");
     exit();
 }
 

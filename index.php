@@ -1,3 +1,4 @@
+
 <?php
 session_start();
 
@@ -16,7 +17,7 @@ function e($value) {
 // Pilihan paparan
 $view = $_GET['view'] ?? 'form';
 
-// Mesej selepas submit
+// Mesej selepas Submit
 $mesej = $_SESSION['mesej'] ?? '';
 unset($_SESSION['mesej']);
 
@@ -113,14 +114,14 @@ if ($view === 'session') {
     }
 
 // ===================================
-// PAPARAN BORANG BIASA
+// PAPARAN BORANG BIASA / SELEPAS SUBMIT
 // ===================================
 
 } else {
 
-    $formData = $_SESSION['old'] ?? [];
-
-    unset($_SESSION['old']);
+    // Ambil semula data daripada Session
+    // supaya borang tidak kosong selepas Submit
+    $formData = $_SESSION['permohonan'] ?? [];
 
 }
 
@@ -163,7 +164,6 @@ if ($view === 'session') {
 
     </div>
 
-
     <!-- MAIN CARD -->
 
     <div class="card shadow-sm">
@@ -180,10 +180,9 @@ if ($view === 'session') {
 
         </div>
 
-
         <div class="card-body p-4">
 
-            <!-- MESSAGE -->
+            <!-- MESSAGE AFTER SUBMIT -->
 
             <?php if ($mesej != '') { ?>
 
@@ -193,8 +192,7 @@ if ($view === 'session') {
 
             <?php } ?>
 
-
-            <!-- BORANG -->
+            <!-- FORM -->
 
             <?php if (
                 $view == 'form' ||
@@ -202,7 +200,6 @@ if ($view === 'session') {
                 $view == 'cookies' ||
                 $view == 'mysql'
             ) { ?>
-
 
                 <!-- NOTIFICATION -->
 
@@ -213,7 +210,6 @@ if ($view === 'session') {
                     </div>
 
                 <?php } ?>
-
 
                 <!-- FORM TITLE -->
 
@@ -243,17 +239,14 @@ if ($view === 'session') {
 
                 </h5>
 
-
                 <p class="small text-secondary mb-3">
                     <span class="text-danger">*</span> Wajib diisi.
                 </p>
-
 
                 <!-- FORM -->
 
                 <form action="process.php" method="POST"
                       onsubmit="return validateForm()" novalidate>
-
 
                     <!-- NAMA -->
 
@@ -273,7 +266,6 @@ if ($view === 'session') {
                         <div class="invalid-feedback" id="error_nama"></div>
 
                     </div>
-
 
                     <!-- NO MATRIK -->
 
@@ -295,7 +287,6 @@ if ($view === 'session') {
 
                     </div>
 
-
                     <!-- PROGRAM -->
 
                     <div class="mb-3">
@@ -314,7 +305,6 @@ if ($view === 'session') {
                         <div class="invalid-feedback" id="error_program"></div>
 
                     </div>
-
 
                     <!-- SEMESTER -->
 
@@ -345,7 +335,6 @@ if ($view === 'session') {
 
                     </div>
 
-
                     <!-- TELEFON -->
 
                     <div class="mb-3">
@@ -364,7 +353,6 @@ if ($view === 'session') {
                         <div class="invalid-feedback" id="error_telefon"></div>
 
                     </div>
-
 
                     <!-- MAKMAL -->
 
@@ -395,7 +383,6 @@ if ($view === 'session') {
 
                     </div>
 
-
                     <!-- TARIKH -->
 
                     <div class="mb-3">
@@ -413,7 +400,6 @@ if ($view === 'session') {
                         <div class="invalid-feedback" id="error_tarikh_guna"></div>
 
                     </div>
-
 
                     <!-- MASA -->
 
@@ -435,7 +421,6 @@ if ($view === 'session') {
 
                         </div>
 
-
                         <div class="col-md-6">
 
                             <label for="masa_tamat" class="form-label fw-bold">
@@ -453,7 +438,6 @@ if ($view === 'session') {
                         </div>
 
                     </div>
-
 
                     <!-- TUJUAN -->
 
@@ -474,7 +458,6 @@ if ($view === 'session') {
 
                     </div>
 
-
                     <!-- SUBMIT -->
 
                     <div class="d-grid gap-2 mt-4">
@@ -494,7 +477,6 @@ if ($view === 'session') {
     </div>
 
 </div>
-
 
 <!-- JAVASCRIPT VALIDATION -->
 
@@ -546,7 +528,6 @@ function validateForm() {
         }
 
     });
-
 
     // Masa tamat mesti selepas masa mula
 
