@@ -116,8 +116,8 @@
 
                 <!-- FORM -->
 
-                <form action="process.php" method="POST"
-                      onsubmit="return validateForm()" novalidate>
+                <form action="proses.php" method="POST">
+
 
                     <!-- NAMA -->
 
@@ -348,85 +348,6 @@
     </div>
 
 </div>
-
-<!-- JAVASCRIPT VALIDATION -->
-
-<script>
-
-function validateForm() {
-
-    let valid = true;
-
-    let fields = [
-        "nama",
-        "no_matrik",
-        "program",
-        "semester",
-        "telefon",
-        "makmal",
-        "tarikh_guna",
-        "masa_mula",
-        "masa_tamat",
-        "tujuan"
-    ];
-
-    fields.forEach(function(field) {
-
-        let input = document.getElementById(field);
-        let error = document.getElementById("error_" + field);
-
-        error.innerHTML = "";
-        input.classList.remove("is-invalid");
-
-        if (input.value.trim() === "") {
-
-            input.classList.add("is-invalid");
-            error.innerHTML = "Ruangan ini wajib diisi!";
-            valid = false;
-
-        }
-
-        if (field === "telefon" && input.value.trim() !== "") {
-
-            if (!/^[0-9]+$/.test(input.value.trim())) {
-
-                input.classList.add("is-invalid");
-                error.innerHTML = "No. Telefon hanya boleh mengandungi nombor!";
-                valid = false;
-
-            }
-
-        }
-
-    });
-
-    // Masa tamat mesti selepas masa mula
-
-    let masaMula = document.getElementById("masa_mula");
-    let masaTamat = document.getElementById("masa_tamat");
-
-    let errorMasaTamat = document.getElementById("error_masa_tamat");
-
-    if (masaMula.value !== "" && masaTamat.value !== "") {
-
-        if (masaTamat.value <= masaMula.value) {
-
-            masaTamat.classList.add("is-invalid");
-
-            errorMasaTamat.innerHTML =
-                "Masa Tamat mestilah selepas Masa Mula!";
-
-            valid = false;
-
-        }
-
-    }
-
-    return valid;
-
-}
-
-</script>
 
 </body>
 </html>
