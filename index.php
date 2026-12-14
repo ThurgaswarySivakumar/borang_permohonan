@@ -1,4 +1,3 @@
-
 <?php
 session_start();
 
@@ -16,10 +15,6 @@ function e($value) {
 
 // Pilihan paparan
 $view = $_GET['view'] ?? 'form';
-
-// Mesej selepas Submit
-$mesej = $_SESSION['mesej'] ?? '';
-unset($_SESSION['mesej']);
 
 // Data Session
 $dataSession = $_SESSION['permohonan'] ?? null;
@@ -45,10 +40,11 @@ $senaraiMakmal = [
     "Makmal Elektronik"
 ];
 
-// Data untuk borang
+// Data borang dan error
 $formData = [];
-$infoPemberitahuan = '';
-$jenisAlert = 'alert-info';
+$errors = $_SESSION['errors'] ?? [];
+
+unset($_SESSION['errors']);
 
 // ===================================
 // PAPARAN SESSION
@@ -57,17 +53,7 @@ $jenisAlert = 'alert-info';
 if ($view === 'session') {
 
     if (!empty($dataSession)) {
-
         $formData = $dataSession;
-
-        $infoPemberitahuan = "Data berjaya dipaparkan daripada Session.";
-        $jenisAlert = 'alert-info';
-
-    } else {
-
-        $infoPemberitahuan = "Tiada data Session. Sila hantar permohonan dahulu.";
-        $jenisAlert = 'alert-warning';
-
     }
 
 // ===================================
@@ -77,17 +63,7 @@ if ($view === 'session') {
 } elseif ($view === 'cookies') {
 
     if (!empty($dataCookies)) {
-
         $formData = $dataCookies;
-
-        $infoPemberitahuan = "Data berjaya dipaparkan daripada Cookies.";
-        $jenisAlert = 'alert-success';
-
-    } else {
-
-        $infoPemberitahuan = "Tiada data Cookies atau Cookies telah tamat tempoh.";
-        $jenisAlert = 'alert-warning';
-
     }
 
 // ===================================
@@ -101,36 +77,26 @@ if ($view === 'session') {
     $result = $conn->query($sql);
 
     if ($result && $result->num_rows > 0) {
-
         $formData = $result->fetch_assoc();
-
-        $infoPemberitahuan = "Data berjaya dipaparkan daripada MySQL.";
-        $jenisAlert = 'alert-success';
-
-    } else {
-
-        $infoPemberitahuan = "Tiada data MySQL. Sila hantar permohonan dahulu.";
-        $jenisAlert = 'alert-warning';
-
     }
 
 // ===================================
-// PAPARAN BORANG BIASA / SELEPAS SUBMIT
+// PAPARAN BORANG BIASA
 // ===================================
 
 } else {
 
-    // Ambil data lama jika validation gagal
-    // Jika tiada, ambil data daripada Session
+    $view = 'form';
+
     $formData = $_SESSION['old'] ?? $_SESSION['permohonan'] ?? [];
 
-    // Padam data lama selepas digunakan
     unset($_SESSION['old']);
 
 }
 
-// Tutup database connection
+// Tutup database
 $conn->close();
 
-// Panggil fail interface
+// Panggil interface
 require 'borang.view.php';
+?>

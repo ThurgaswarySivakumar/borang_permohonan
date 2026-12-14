@@ -12,6 +12,7 @@ $conn->set_charset("utf8mb4");
 
 // Pastikan borang dihantar menggunakan POST
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+    $conn->close();
     header("Location: index.php");
     exit();
 }
@@ -28,66 +29,118 @@ $masa_mula   = trim($_POST['masa_mula'] ?? '');
 $masa_tamat  = trim($_POST['masa_tamat'] ?? '');
 $tujuan      = trim($_POST['tujuan'] ?? '');
 
+// Array untuk menyimpan error
 $errors = [];
 
-// Validation wajib diisi
+// ===================================
+// VALIDATION NAMA
+// ===================================
+
 if ($nama === '') {
-    $errors[] = "Nama wajib diisi.";
+    $errors['nama'] = "Nama penuh wajib diisi.";
 }
+
+// ===================================
+// VALIDATION NO MATRIK
+// ===================================
 
 if ($no_matrik === '') {
-    $errors[] = "No. Matrik wajib diisi.";
+    $errors['no_matrik'] = "No. matrik wajib diisi.";
 }
+
+// ===================================
+// VALIDATION PROGRAM
+// ===================================
 
 if ($program === '') {
-    $errors[] = "Program wajib diisi.";
+    $errors['program'] = "Program wajib diisi.";
 }
 
-if ($semester === '' || !in_array($semester, ['1','2','3','4','5','6'], true)) {
-    $errors[] = "Semester wajib dipilih.";
+// ===================================
+// VALIDATION SEMESTER
+// ===================================
+
+if (!in_array($semester, ['1', '2', '3', '4', '5', '6'], true)) {
+    $errors['semester'] = "Sila pilih semester.";
 }
+
+// ===================================
+// VALIDATION TELEFON
+// ===================================
 
 if ($telefon === '') {
-    $errors[] = "No. Telefon wajib diisi.";
+
+    $errors['telefon'] = "No. telefon wajib diisi.";
+
+} elseif (!ctype_digit($telefon)) {
+
+    $errors['telefon'] = "No. telefon hanya boleh mengandungi nombor sahaja.";
+
 }
 
-if ($telefon !== '' && !ctype_digit($telefon)) {
-    $errors[] = "No. Telefon hanya boleh mengandungi nombor sahaja.";
+// ===================================
+// VALIDATION MAKMAL
+// ===================================
+
+$senaraiMakmal = [
+    "Makmal Komputer 1",
+    "Makmal Komputer 2",
+    "Makmal Rangkaian",
+    "Makmal Multimedia",
+    "Makmal Elektronik"
+];
+
+if (!in_array($makmal, $senaraiMakmal, true)) {
+    $errors['makmal'] = "Sila pilih makmal.";
 }
 
-if ($makmal === '') {
-    $errors[] = "Makmal wajib dipilih.";
-}
+// ===================================
+// VALIDATION TARIKH
+// ===================================
 
 if ($tarikh_guna === '') {
-    $errors[] = "Tarikh penggunaan wajib diisi.";
+    $errors['tarikh_guna'] = "Tarikh penggunaan wajib diisi.";
 }
+
+// ===================================
+// VALIDATION MASA MULA
+// ===================================
 
 if ($masa_mula === '') {
-    $errors[] = "Masa mula wajib diisi.";
+    $errors['masa_mula'] = "Masa mula wajib diisi.";
 }
+
+// ===================================
+// VALIDATION MASA TAMAT
+// ===================================
 
 if ($masa_tamat === '') {
-    $errors[] = "Masa tamat wajib diisi.";
+
+    $errors['masa_tamat'] = "Masa tamat wajib diisi.";
+
+} elseif ($masa_mula !== '' && $masa_tamat <= $masa_mula) {
+
+    $errors['masa_tamat'] = "Masa tamat mesti selepas masa mula.";
+
 }
+
+// ===================================
+// VALIDATION TUJUAN
+// ===================================
 
 if ($tujuan === '') {
-    $errors[] = "Tujuan penggunaan wajib diisi.";
+    $errors['tujuan'] = "Tujuan penggunaan wajib diisi.";
 }
 
-// Validation masa
-if ($masa_mula !== '' && $masa_tamat !== '') {
-    if ($masa_tamat <= $masa_mula) {
-        $errors[] = "Masa tamat mesti selepas masa mula.";
-    }
-}
+// ===================================
+// DATA PERMOHONAN
+// ===================================
 
-// Data permohonan
 $rekodPermohonan = [
     'nama'        => $nama,
     'no_matrik'   => $no_matrik,
     'program'     => $program,
-    'semester'    => (int)$semester,
+    'semester'    => $semester,
     'telefon'     => $telefon,
     'makmal'      => $makmal,
     'tarikh_guna' => $tarikh_guna,
@@ -96,22 +149,32 @@ $rekodPermohonan = [
     'tujuan'      => $tujuan
 ];
 
-// Jika validation gagal
+// ===================================
+// JIKA VALIDATION GAGAL
+// ===================================
+
 if (!empty($errors)) {
 
     $_SESSION['old'] = $rekodPermohonan;
-    $_SESSION['mesej'] = implode(" ", $errors);
+
+    $_SESSION['errors'] = $errors;
 
     $conn->close();
 
-    header("Location: index.php?view=session");
+    header("Location: index.php");
     exit();
 }
 
-// Simpan data dalam Session
+// ===================================
+// SIMPAN DATA SESSION
+// ===================================
+
 $_SESSION['permohonan'] = $rekodPermohonan;
 
-// Simpan data dalam Cookies selama 60 saat
+// ===================================
+// SIMPAN DATA COOKIES (60 SAAT)
+// ===================================
+
 setcookie(
     'permohonan_cookie',
     json_encode($rekodPermohonan),
@@ -119,7 +182,10 @@ setcookie(
     '/'
 );
 
-// Semak rekod id = 1
+// ===================================
+// SEMAK REKOD MYSQL
+// ===================================
+
 $check = $conn->prepare(
     "SELECT id FROM permohonan WHERE id = 1 LIMIT 1"
 );
@@ -136,15 +202,17 @@ $exists = ($res && $res->num_rows > 0);
 
 $check->close();
 
-// Kali pertama: INSERT
+// ===================================
+// INSERT ATAU UPDATE
+// ===================================
+
 if (!$exists) {
 
+    // Kali pertama: INSERT
     $sql = "INSERT INTO permohonan
     (id, nama, no_matrik, program, semester, telefon, makmal,
     tarikh_guna, masa_mula, masa_tamat, tujuan)
     VALUES (1, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
-
-    $mesejBerjaya = "Permohonan berjaya disimpan (INSERT)!";
 
 } else {
 
@@ -162,46 +230,35 @@ if (!$exists) {
     tujuan = ?
     WHERE id = 1";
 
-    $mesejBerjaya = "Permohonan berjaya dikemas kini (UPDATE)!";
-
 }
 
-// Prepare SQL
+// ===================================
+// SIMPAN KE MYSQL
+// ===================================
+
 $stmt = $conn->prepare($sql);
 
 if (!$stmt) {
-
-    $_SESSION['mesej'] = "SQL Error: " . $conn->error;
-
-} else {
-
-    $stmt->bind_param(
-        "sssissssss",
-        $nama,
-        $no_matrik,
-        $program,
-        $rekodPermohonan['semester'],
-        $telefon,
-        $makmal,
-        $tarikh_guna,
-        $masa_mula,
-        $masa_tamat,
-        $tujuan
-    );
-
-    if ($stmt->execute()) {
-
-        $_SESSION['mesej'] = $mesejBerjaya;
-
-    } else {
-
-        $_SESSION['mesej'] = "Ralat menyimpan data: " . $stmt->error;
-
-    }
-
-    $stmt->close();
-
+    die("SQL Error: " . $conn->error);
 }
+
+$stmt->bind_param(
+    "sssissssss",
+    $nama,
+    $no_matrik,
+    $program,
+    $rekodPermohonan['semester'],
+    $telefon,
+    $makmal,
+    $tarikh_guna,
+    $masa_mula,
+    $masa_tamat,
+    $tujuan
+);
+
+$stmt->execute();
+
+$stmt->close();
 
 // Tutup database
 $conn->close();
