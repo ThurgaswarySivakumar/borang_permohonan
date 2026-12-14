@@ -40,34 +40,9 @@
                 BORANG PERMOHONAN PENGGUNAAN MAKMAL
             </h2>
 
-            <p class="mb-0">
-                Sistem Pengurusan Tempahan &amp; Penggunaan Makmal
-            </p>
-
         </div>
 
         <div class="card-body p-4">
-
-            <!-- TAJUK BORANG -->
-            <h5 class="mb-3">
-
-                <?php
-                if ($view == 'session') {
-                    echo "Maklumat Pemohon (Session)";
-                } elseif ($view == 'cookies') {
-                    echo "Maklumat Pemohon (Cookies)";
-                } elseif ($view == 'mysql') {
-                    echo "Maklumat Pemohon (MySQL)";
-                } else {
-                    echo "Maklumat Pemohon & Penggunaan Makmal";
-                }
-                ?>
-
-            </h5>
-
-            <p class="small text-secondary mb-3">
-                <span class="text-danger">*</span> Wajib diisi.
-            </p>
 
             <!-- FORM -->
             <form action="proses.php" method="POST" novalidate>
